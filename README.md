@@ -1,5 +1,7 @@
 # NEURO ARENA
 
+[![Deploy NEURO ARENA](https://github.com/makarchik010/neuro-arena/actions/workflows/deploy.yml/badge.svg)](https://github.com/makarchik010/neuro-arena/actions/workflows/deploy.yml)
+
 Browser-based economic strategy against three AI opponents.
 
 - 4 participants, 10 rounds, one action per round
