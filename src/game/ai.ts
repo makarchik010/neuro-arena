@@ -1,17 +1,4 @@
-import {build,BUILDINGS,netWorth,type Player,type BuildingId,type Event} from './engine';
-export function aiTurn(ai:Player,round:number,event:Event):Player {
- let next=ai;
- const strategy=round%3;
- const choice:BuildingId = strategy===0?'farm':strategy===1?'factory':'power';
- if(next.cash>=BUILDINGS[choice].cost) next=build(next,choice);
- if(next.cash>=BUILDINGS.lab.cost && round>5 && next.buildings.filter(b=>b.type==='lab').length===0) next=build(next,'lab');
- const income=next.buildings.reduce((s,b)=>s+BUILDINGS[b.type].income,0);
- next={...next,cash:next.cash+Math.round(income*(event.title==='Рост спроса'?1.2:1))-next.buildings.length*8,score:next.score+income};
- return next;
-}
-export function opponentProfile(name:string,style:'trader'|'builder'|'analyst'):Player {
- const base:Player={name,cash:1000,food:20,materials:20,energy:20,buildings:[],score:0};
- if(style==='builder') return {...base,buildings:[{id:name+'-1',type:'farm',owner:'ai',level:1}]};
- return base;
-}
-export function standings(players:Player[]){return [...players].sort((a,b)=>netWorth(b)-netWorth(a));}
+import{addBuilding,BUILDINGS,netWorth,type BuildingId,type GameState,type Player}from'./engine';
+function choose(p:Player,round:number):BuildingId{const count=(id:BuildingId)=>p.buildings.filter(b=>b.type===id).length;if(p.style==='builder'){if(count('power')===0&&round>1)return'power';if(count('factory')<3)return'factory';if(count('power')<2)return'power';return'lab';}if(p.style==='analyst'){if(count('farm')===0)return'farm';if(count('power')===0)return'power';if(count('lab')<2)return'lab';return'factory';}if(count('farm')===0)return'farm';if(count('factory')<2)return'factory';if(count('lab')<2)return'lab';return'power';}
+export function runAiTurn(state:GameState):GameState{const players=state.players.map((p,i)=>{if(i===0)return p;const type=choose(p,state.round),spec=BUILDINGS[type];if(p.cash>=spec.cost&&p.buildings.length<8)return addBuilding(p,type);const affordable=(Object.keys(BUILDINGS)as BuildingId[]).filter(k=>p.cash>=BUILDINGS[k].cost);if(!affordable.length||p.buildings.length>=8)return p;affordable.sort((a,b)=>BUILDINGS[a].cost-BUILDINGS[b].cost);return addBuilding(p,affordable[0]);});return{...state,players};}
+export function leaderboard(players:Player[]){return[...players].sort((a,b)=>netWorth(b)-netWorth(a));}
