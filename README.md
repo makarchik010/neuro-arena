@@ -1,9 +1,13 @@
 # NEURO ARENA
 
-Think. Adapt. Win.
+Browser-based economic strategy against three AI opponents.
 
-A browser-based 2D economic strategy game. You build an economy, react to public market events, and compete against AI opponents under the same rules.
+- 4 participants, 10 rounds, one action per round
+- Four buildings, upgrades, production, upkeep and public market events
+- Three distinct AI strategies and a net-worth leaderboard
+- Autosave in browser local storage
+- No betting, deposits or paid power-ups
 
-## Development
+Run locally with `npm install` and `npm run dev`. Build with `npm run build`.
 
-The MVP is being developed in the `feat/mvp-foundation` branch.
+GitHub Actions deploys `main` to GitHub Pages.
